@@ -4,7 +4,7 @@ import { usePageMeta } from '../../hooks/usePageMeta'
 
 const FOCUS = [
   { icon: 'fa-solid fa-chart-pie', title: 'Data visualization', text: 'Interactive Power BI dashboards and Excel models that show what needs attention.' },
-  { icon: 'fa-solid fa-database', title: 'Data preparation', text: 'Cleaning, validating and standardizing messy field exports with SQL and Power Query.' },
+  { icon: 'fa-solid fa-database', title: 'Data preparation', text: 'Cleaning, validating and standardizing messy field exports with SQL, Excel, and Power Query.' },
   { icon: 'fa-solid fa-robot', title: 'Workflow automation', text: 'Apps Script, Power Automate, VBA and Python to take repetitive work off the team.' },
 ]
 
@@ -24,7 +24,7 @@ export default function About() {
             into clear, impactful stories that drive business success.
           </p>
           <p>
-            I also focus on improving efficiency in my work by automating about 30% of my routine tasks. This includes
+            I also focus on improving efficiency in my work by automating about 80% of my routine tasks. This includes
             generating letters for merchandisers, setting up reminders, and managing renewal processes. By combining data
             expertise with workflow automation, I&apos;m able to deliver results that are both accurate and timely, while
             freeing up more time to focus on strategic analysis and innovation.
