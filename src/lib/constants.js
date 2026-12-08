@@ -29,7 +29,7 @@ export const TYPED_STRINGS = [
 
 export const CORE_STACK = ['SQL', 'Power BI', 'Excel', 'PostgreSQL']
 
-export const RESUME_FILENAME = 'IanEarlBesanez_Resume_withProjects.pdf'
+export const RESUME_FILENAME = 'Ian_Earl_Resume_2027.pdf'
 export const RESUME_URL = `/pdf/${RESUME_FILENAME}`
 
 export const CONTACT = { email: 'ianearlbesanez@gmail.com' }
