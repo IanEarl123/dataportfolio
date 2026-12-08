@@ -5,6 +5,7 @@ import Sidebar from './components/layout/Sidebar'
 import Footer from './components/layout/Footer'
 import AdminBar from './components/layout/AdminBar'
 import AmbientBackground from './components/layout/AmbientBackground'
+import RefreshNotice from './components/layout/RefreshNotice'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import { Spinner } from './components/ui/States'
 import { pageTransition } from './lib/motion'
@@ -77,7 +78,7 @@ export default function App() {
       <AmbientBackground />
       <Sidebar />
 
-      <div className="flex min-h-screen flex-col lg:pl-60">
+      <div className="relative isolate flex min-h-screen flex-col lg:pl-60">
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
             {PUBLIC_PAGES.map(([path, Component]) => (
@@ -90,6 +91,7 @@ export default function App() {
       </div>
 
       <AdminBar />
+      <RefreshNotice />
     </div>
   )
 }

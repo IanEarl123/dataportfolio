@@ -65,13 +65,14 @@ export default function AmbientBackground() {
   const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden [contain:strict]" aria-hidden="true">
       {theme === 'dark' && isDesktop && !reduceMotion && <MatrixRain />}
       <div className="grid-mask absolute inset-0 overflow-hidden">
         <div className="grid-lines grid-drift" />
       </div>
-      <div className="absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-accent/10 blur-[120px]" />
-      <div className="absolute -bottom-40 -right-40 h-[32rem] w-[32rem] rounded-full bg-cyan/10 blur-[120px]" />
+      {/* Soft glows as plain gradients: same look, no costly blur filter */}
+      <div className="absolute -left-64 -top-64 h-[48rem] w-[48rem]" style={{ background: 'radial-gradient(circle, rgb(var(--accent) / 0.10), transparent 65%)' }} />
+      <div className="absolute -bottom-64 -right-64 h-[48rem] w-[48rem]" style={{ background: 'radial-gradient(circle, rgb(var(--cyan) / 0.10), transparent 65%)' }} />
     </div>
   )
 }

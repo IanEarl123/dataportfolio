@@ -99,11 +99,11 @@ export default function Projects() {
                 >
                   <MediaFrame src={p.image_url} alt={p.title} fit="cover" icon={p.icon || 'fa-solid fa-chart-pie'}>
                     {p.is_pinned && (
-                      <span className="absolute left-5 top-5 rounded-md border border-accent-ink/50 bg-page/85 px-2 py-0.5 font-mono text-[10px] text-accent-ink backdrop-blur">
+                      <span className="absolute left-5 top-5 rounded-md border border-accent-ink/50 bg-page/90 px-2 py-0.5 font-mono text-[10px] text-accent-ink">
                         <i className="fa-solid fa-thumbtack mr-1" />Pinned
                       </span>
                     )}
-                    <span className={`absolute right-5 top-5 rounded-md border bg-page/80 px-2 py-0.5 font-mono text-[10px] backdrop-blur ${status.className}`}>
+                    <span className={`absolute right-5 top-5 rounded-md border bg-page/90 px-2 py-0.5 font-mono text-[10px] ${status.className}`}>
                       {status.label}
                     </span>
                   </MediaFrame>

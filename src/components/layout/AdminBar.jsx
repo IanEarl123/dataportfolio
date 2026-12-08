@@ -17,7 +17,7 @@ export default function AdminBar() {
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
-          className="fixed bottom-4 left-4 z-[150] lg:left-[16rem] flex items-center gap-1 rounded-full border border-line bg-surface/90 p-1.5 pl-4 shadow-xl backdrop-blur"
+          className="fixed bottom-4 left-4 z-[150] lg:left-[16rem] flex items-center gap-1 rounded-full border border-line bg-surface/95 p-1.5 pl-4 shadow-xl"
         >
           <span className="mr-2 flex items-center gap-2 text-xs font-bold text-ink2">
             <span className="relative flex h-2 w-2">

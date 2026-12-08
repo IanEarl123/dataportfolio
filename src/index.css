@@ -74,7 +74,7 @@
   }
 
   .glass {
-    @apply border border-line/70 bg-surface/70 backdrop-blur-md;
+    @apply border border-line/70 bg-surface/95;
   }
 
   .card {
