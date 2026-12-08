@@ -61,8 +61,8 @@ export const RESOURCES = [
     orderBy: 'sort_order',
     titleField: 'title',
     imageField: 'image_url',
-    toggleField: 'featured',
-    toggleLabel: 'Featured',
+    toggleField: 'is_pinned',
+    toggleLabel: 'Pinned',
     subtitle: (r) => (r.tech_stack ?? []).join(' · '),
     fields: [
       { name: 'title', label: 'Title', type: 'text', required: true },
@@ -85,7 +85,7 @@ export const RESOURCES = [
         half: true,
       },
       { name: 'sort_order', label: 'Sort order', type: 'number', default: 0, half: true },
-      { name: 'featured', label: 'Featured', type: 'boolean', default: false },
+      { name: 'is_pinned', label: 'Pin to top', type: 'boolean', default: false },
     ],
   },
   {
@@ -113,6 +113,8 @@ export const RESOURCES = [
     orderBy: 'sort_order',
     titleField: 'title',
     imageField: 'image_url',
+    toggleField: 'is_pinned',
+    toggleLabel: 'Pinned',
     subtitle: (r) => [r.issuer, formatDate(r.issue_date)].filter(Boolean).join(' · '),
     fields: [
       { name: 'title', label: 'Title', type: 'text', required: true },
@@ -123,6 +125,7 @@ export const RESOURCES = [
       { name: 'image_url', label: 'Certificate image / badge', type: 'image', removeBg: true, help: 'Plain backgrounds are removed automatically, so only the badge shows.' },
       { name: 'credential_url', label: 'Credential (verify link or PDF)', type: 'file', accept: 'application/pdf,image/*' },
       { name: 'sort_order', label: 'Sort order', type: 'number', default: 0, half: true },
+      { name: 'is_pinned', label: 'Pin to top', type: 'boolean', default: false, half: true },
     ],
   },
   {

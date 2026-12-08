@@ -39,11 +39,14 @@ export default function Projects() {
 
   const tags = useMemo(() => collectTags(projects), [projects])
   const q = norm(query)
-  const visible = projects.filter(
-    (p) =>
-      (tag === 'all' || (p.tech_stack ?? []).some((t) => norm(t) === tag)) &&
-      (!q || norm(`${p.title} ${p.description ?? ''} ${(p.tech_stack ?? []).join(' ')}`).includes(q)),
-  )
+  const visible = projects
+    .filter(
+      (p) =>
+        (tag === 'all' || (p.tech_stack ?? []).some((t) => norm(t) === tag)) &&
+        (!q || norm(`${p.title} ${p.description ?? ''} ${(p.tech_stack ?? []).join(' ')}`).includes(q)),
+    )
+    // Pinned projects first; the sort keeps the admin's order otherwise.
+    .sort((a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned))
 
   return (
     <div className="page">
@@ -92,9 +95,14 @@ export default function Projects() {
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.25 }}
                   whileHover={{ y: -6 }}
-                  className="card card-hover group flex h-full flex-col overflow-hidden"
+                  className={`card card-hover group flex h-full flex-col overflow-hidden ${p.is_pinned ? '!border-accent-ink/50' : ''}`}
                 >
                   <MediaFrame src={p.image_url} alt={p.title} fit="cover" icon={p.icon || 'fa-solid fa-chart-pie'}>
+                    {p.is_pinned && (
+                      <span className="absolute left-5 top-5 rounded-md border border-accent-ink/50 bg-page/85 px-2 py-0.5 font-mono text-[10px] text-accent-ink backdrop-blur">
+                        <i className="fa-solid fa-thumbtack mr-1" />Pinned
+                      </span>
+                    )}
                     <span className={`absolute right-5 top-5 rounded-md border bg-page/80 px-2 py-0.5 font-mono text-[10px] backdrop-blur ${status.className}`}>
                       {status.label}
                     </span>

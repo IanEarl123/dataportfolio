@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import { formatDate } from '../lib/format'
 import { usePresence } from '../context/PresenceContext'
 import { RESOURCES } from './resources'
+import Toggle from '../components/ui/Toggle'
+import { describeDevice, describeLocation, isDeviceExcluded, setDeviceExcluded } from '../lib/analytics'
 
 function referrerHost(ref) {
   if (!ref) return 'Direct'
@@ -120,11 +122,17 @@ export default function AnalyticsPanel() {
   const [recent, setRecent] = useState([])
   const [counts, setCounts] = useState({})
   const [error, setError] = useState(null)
+  const [excluded, setExcluded] = useState(isDeviceExcluded)
+
+  const toggleExcluded = (value) => {
+    setDeviceExcluded(value)
+    setExcluded(value)
+  }
 
   const load = useCallback(async () => {
     const [analytics, recentRes, ...countRes] = await Promise.all([
       supabase.rpc('get_analytics'),
-      supabase.from('profile_views').select('id, path, referrer, created_at').order('created_at', { ascending: false }).limit(8),
+      supabase.from('profile_views').select('id, path, referrer, created_at, country, city, ip_masked, user_agent').order('created_at', { ascending: false }).limit(10),
       ...RESOURCES.map((r) => supabase.from(r.key).select('id', { count: 'exact', head: true })),
     ])
     if (analytics.error) setError(analytics.error.message)
@@ -140,7 +148,7 @@ export default function AnalyticsPanel() {
     const channel = supabase
       .channel('admin-profile-views')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profile_views' }, ({ new: row }) => {
-        setRecent((prev) => [row, ...prev].slice(0, 8))
+        setRecent((prev) => [row, ...prev].slice(0, 10))
         setStats((s) =>
           s && {
             ...s,
@@ -165,9 +173,14 @@ export default function AnalyticsPanel() {
           <h2 className="text-2xl font-bold">Overview</h2>
           <p className="text-sm text-ink2">Real-time traffic and content at a glance.</p>
         </div>
-        <motion.button whileTap={{ rotate: 180 }} onClick={load} className="icon-btn" aria-label="Refresh">
-          <i className="fa-solid fa-rotate" />
-        </motion.button>
+        <div className="flex items-center gap-3">
+          <div title="Your own visits from this device are never counted">
+            <Toggle size="sm" checked={excluded} onChange={toggleExcluded} label="Don't count this device" />
+          </div>
+          <motion.button whileTap={{ rotate: 180 }} onClick={load} className="icon-btn" aria-label="Refresh">
+            <i className="fa-solid fa-rotate" />
+          </motion.button>
+        </div>
       </div>
 
       {error && (
@@ -178,7 +191,7 @@ export default function AnalyticsPanel() {
 
       <motion.div initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }} className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatTile label="Viewing now" value={onlineCount} live hint={connected ? 'Active visitors (excl. you)' : 'Connecting…'} />
-        <StatTile label="Total views" value={stats?.total_views} icon="fa-solid fa-eye" hint="All time" />
+        <StatTile label="Total visits" value={stats?.total_views} icon="fa-solid fa-eye" hint="Each visitor once a day" />
         <StatTile label="Unique visitors" value={stats?.unique_visitors} icon="fa-solid fa-user" hint="Distinct browsers" />
         <StatTile label="Today" value={stats?.views_today} icon="fa-solid fa-calendar-day" hint="Asia/Manila" />
         <StatTile label="Last 7 days" value={stats?.views_7d} icon="fa-solid fa-calendar-week" />
@@ -196,12 +209,19 @@ export default function AnalyticsPanel() {
           ) : (
             <ul className="space-y-3">
               {recent.map((v) => (
-                <motion.li key={v.id} layout initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center justify-between gap-3 text-sm">
+                <motion.li key={v.id} layout initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex items-start justify-between gap-3 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{v.path}</p>
-                    <p className="truncate text-xs text-ink3">{referrerHost(v.referrer)}</p>
+                    <p className="truncate font-semibold">{describeLocation(v.country, v.city)}</p>
+                    <p className="truncate font-mono text-[11px] text-ink3">
+                      {[v.ip_masked, describeDevice(v.user_agent)].filter(Boolean).join(' · ') || 'No details'}
+                    </p>
+                    <p className="truncate text-[11px] text-ink3">
+                      {v.path} · from {referrerHost(v.referrer)}
+                    </p>
                   </div>
-                  <span className="shrink-0 text-xs tabular-nums text-ink3">
+                  <span className="shrink-0 text-right text-[11px] tabular-nums text-ink3">
+                    {new Date(v.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                    <br />
                     {new Date(v.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </motion.li>
@@ -225,7 +245,23 @@ export default function AnalyticsPanel() {
           </div>
         </div>
 
-        <div className="card rounded-2xl p-5 md:p-6">
+        <div className="card space-y-6 rounded-2xl p-5 md:p-6">
+          <div>
+            <h3 className="mb-3 font-bold">Top locations</h3>
+            {(stats?.top_locations ?? []).length === 0 ? (
+              <p className="text-sm text-ink3">Locations appear for visits after this update.</p>
+            ) : (
+              <ul className="space-y-2">
+                {stats.top_locations.map((l) => (
+                  <li key={`${l.country}-${l.city}`} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="truncate">{describeLocation(l.country, l.city)}</span>
+                    <span className="tabular-nums text-ink2">{Number(l.views).toLocaleString()}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
           <h3 className="mb-4 font-bold">Top pages</h3>
           {(stats?.top_paths ?? []).length === 0 ? (
             <p className="text-sm text-ink3">No data yet.</p>
@@ -239,6 +275,7 @@ export default function AnalyticsPanel() {
               ))}
             </ul>
           )}
+          </div>
         </div>
       </div>
     </div>

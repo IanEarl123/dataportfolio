@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { getSessionId } from '../lib/session'
 import { useAuth } from './AuthContext'
+import { isDeviceExcluded } from '../lib/analytics'
 
 const PresenceContext = createContext({ onlineCount: 0, connected: false })
 
@@ -45,7 +46,7 @@ export function PresenceProvider({ children }) {
   // (Re)announce ourselves whenever the page or admin status changes.
   useEffect(() => {
     if (connected && channelRef.current) {
-      channelRef.current.track({ path: pathname, is_admin: isAdmin, online_at: new Date().toISOString() })
+      channelRef.current.track({ path: pathname, is_admin: isAdmin || isDeviceExcluded(), online_at: new Date().toISOString() })
     }
   }, [connected, pathname, isAdmin])
 

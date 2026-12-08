@@ -22,6 +22,7 @@ const Affiliation = lazy(() => import('./components/sections/Affiliation'))
 const BlogIndex = lazy(() => import('./pages/BlogIndex'))
 const BlogPost = lazy(() => import('./pages/BlogPost'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const Privacy = lazy(() => import('./pages/Privacy'))
 const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
 
 /** Each public page fills the screen and animates in/out on navigation. */
@@ -44,6 +45,7 @@ const PUBLIC_PAGES = [
   ['/shop', Shop],
   ['/experience', Experience],
   ['/affiliation', Affiliation],
+  ['/privacy', Privacy],
 ]
 
 export default function App() {

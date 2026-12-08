@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { CONTACT, GITHUB_URL, LINKEDIN_URL } from '../../lib/constants'
 
 const LINKS = [
@@ -10,7 +11,11 @@ export default function Footer() {
   return (
     <footer className="border-t border-line/70 bg-surface/60">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-4 text-xs text-ink3 sm:flex-row sm:px-8">
-        <p className="font-mono">© {new Date().getFullYear()} Ian Earl Besañez</p>
+        <p className="font-mono">
+          © {new Date().getFullYear()} Ian Earl Besañez
+          <span className="mx-2 text-line">|</span>
+          <Link to="/privacy" className="transition-colors hover:text-accent-ink">Privacy</Link>
+        </p>
         <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
           {LINKS.map((l) => (
             <li key={l.label}>
