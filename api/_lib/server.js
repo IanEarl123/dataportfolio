@@ -11,15 +11,42 @@ export class HttpError extends Error {
   }
 }
 
+/** Reads an environment variable, forgiving stray spaces, quotes or a pasted "NAME=" prefix. */
+export function env(name) {
+  return (process.env[name] ?? '')
+    .trim()
+    .replace(new RegExp(`^${name}\\s*=\\s*`), '')
+    .replace(/^(["'])(.*)\1$/s, '$2')
+    .trim()
+}
+
+/** What's wrong with the secret key, in plain words, or null if it looks right. */
+export function keyProblem() {
+  const key = env('SUPABASE_SERVICE_ROLE_KEY')
+  const fix = 'Use the "secret" key from Supabase > Project Settings > API Keys.'
+  if (!key) return `SUPABASE_SERVICE_ROLE_KEY is missing in Vercel. ${fix}`
+  if (key.startsWith('sb_publishable_')) return `SUPABASE_SERVICE_ROLE_KEY holds the publishable key. ${fix}`
+  if (key.startsWith('sb_secret_')) return null
+  try {
+    const { role, ref } = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString())
+    if (role !== 'service_role') return `SUPABASE_SERVICE_ROLE_KEY holds the "${role}" key. ${fix}`
+    const url = env('SUPABASE_URL') || env('VITE_SUPABASE_URL')
+    if (ref && url.includes('.supabase.co') && !url.includes(ref)) return `SUPABASE_SERVICE_ROLE_KEY belongs to a different Supabase project. ${fix}`
+    return null
+  } catch {
+    return `SUPABASE_SERVICE_ROLE_KEY does not look like a Supabase key. ${fix}`
+  }
+}
+
 function serviceKey() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const key = env('SUPABASE_SERVICE_ROLE_KEY')
   if (!key) throw new HttpError(503, 'Comments are not set up yet. Please try again later.')
   return key
 }
 
 /** Supabase client with the service role: only for calling the server-only SQL functions. */
 export function adminDb() {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
+  const url = env('SUPABASE_URL') || env('VITE_SUPABASE_URL')
   if (!url) throw new HttpError(503, 'Comments are not set up yet. Please try again later.')
   return createClient(url, serviceKey(), { auth: { persistSession: false, autoRefreshToken: false } })
 }
@@ -50,8 +77,8 @@ export const escapeHtml = (s) =>
 
 /** Sends one email through Brevo. In local dev without a key, prints it to the terminal instead. */
 export async function sendEmail({ to, subject, html, text }) {
-  const apiKey = process.env.BREVO_API_KEY
-  const sender = process.env.BREVO_SENDER_EMAIL
+  const apiKey = env('BREVO_API_KEY')
+  const sender = env('BREVO_SENDER_EMAIL')
   if (!apiKey || !sender) {
     if (process.env.DEV_EMAIL_LOG === '1') {
       console.log(`\n[email to ${to}] ${subject}\n${text}\n`)

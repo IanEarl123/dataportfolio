@@ -51,7 +51,7 @@ const regionNames = (() => {
 
 /** "🇵🇭 Taguig, Philippines" from a country code and city. */
 export function describeLocation(country, city) {
-  if (!country) return 'Unknown location'
+  if (!country) return 'Location not recorded'
   const flag = country.length === 2 ? String.fromCodePoint(...[...country.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0))) : ''
   const name = regionNames?.of(country.toUpperCase()) ?? country
   return `${flag} ${city ? `${city}, ` : ''}${name}`.trim()

@@ -129,6 +129,24 @@ export default function AnalyticsPanel() {
     setExcluded(value)
   }
 
+  const [serverProblem, setServerProblem] = useState(null)
+
+  // Ask the server whether it can record visits; show the reason if it can't.
+  const checkServer = useCallback(async () => {
+    try {
+      const { data } = await supabase.auth.getSession()
+      const res = await fetch('/api/health', { headers: { Authorization: `Bearer ${data.session?.access_token ?? ''}` } })
+      const body = await res.json()
+      setServerProblem(body.ok ? null : (body.message ?? body.error ?? 'The server check failed.'))
+    } catch {
+      setServerProblem('The server check could not run.')
+    }
+  }, [])
+
+  useEffect(() => {
+    checkServer()
+  }, [checkServer])
+
   const load = useCallback(async () => {
     const [analytics, recentRes, ...countRes] = await Promise.all([
       supabase.rpc('get_analytics'),
@@ -183,6 +201,16 @@ export default function AnalyticsPanel() {
         </div>
       </div>
 
+      {serverProblem && (
+        <div role="alert" className="flex items-start gap-3 rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-700 dark:text-amber-200">
+          <i className="fa-solid fa-triangle-exclamation mt-0.5" />
+          <div>
+            <p className="font-semibold">The server needs attention</p>
+            <p className="mt-0.5">{serverProblem} After changing it in Vercel, redeploy.</p>
+          </div>
+        </div>
+      )}
+
       {error && (
         <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
           Analytics unavailable: {error}
@@ -213,7 +241,7 @@ export default function AnalyticsPanel() {
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{describeLocation(v.country, v.city)}</p>
                     <p className="truncate font-mono text-[11px] text-ink3">
-                      {[v.ip_masked, describeDevice(v.user_agent)].filter(Boolean).join(' · ') || 'No details'}
+                      {[v.ip_masked, describeDevice(v.user_agent)].filter(Boolean).join(' · ') || 'Recorded before location tracking'}
                     </p>
                     <p className="truncate text-[11px] text-ink3">
                       {v.path} · from {referrerHost(v.referrer)}
